@@ -1,10 +1,3 @@
-"""Two hand-written rule-based systems for the Car Evaluation dataset.
-AI use: Algorithm 2 (scoring), the evaluation code and the figure code were drafted
-with help from Claude (Anthropic, 2026). Algorithm 1 is the author's six-rule system.
-
-Running this file prints the results and also saves the report figures
-(f1.png to f4.png) in the same folder.
-"""
 from math import comb
 
 import matplotlib
@@ -23,7 +16,7 @@ NAVY, BLUE, ORANGE, TEAL = "#1F3A5F", "#2E6DA4", "#B45F06", "#0B8F80"
 
 
 def first_match(r):
-    """Algorithm 1: returns (class, rule that fired)."""
+    "Algorithm 1: returns (class, rule that fired)."
     cheap = ["low", "med"]
     dear = ["vhigh", "high"]
     seats = r["persons"] in ["4", "more"]
@@ -45,7 +38,7 @@ def first_match(r):
 
 
 def weighted_score(r):
-    """Algorithm 2: every attribute adds points (AI-assisted design)."""
+    "Algorithm 2: every attribute adds points (AI-assisted design)."
     price = {"vhigh": -2, "high": -1, "med": 1, "low": 2}
     s = {"low": -10, "med": 1, "high": 3}[r["safety"]]
     s += {"2": -10, "4": 2, "more": 2}[r["persons"]]
@@ -69,9 +62,9 @@ def mcnemar_exact(y, a, b):
     return only_a, only_b, p
 
 
-# ---------------------------------------------------------------- figures
+# figures
 def fig_pipeline():
-    """Figure 1: evaluation pipeline."""
+    "Figure 1: evaluation pipeline."
     f, a = plt.subplots(figsize=(6.4, 6))
     a.axis("off"); a.set_xlim(0, 100); a.set_ylim(0, 100)
 
@@ -102,7 +95,7 @@ def fig_pipeline():
 
 
 def fig_cascade(test):
-    """Figure 2: the rule cascade of Algorithm 1 with correct/decided counts on the test set."""
+    "Figure 2: the rule cascade of Algorithm 1 with correct/decided counts on the test set."
     y = test["class"]
     out = test.apply(first_match, axis=1, result_type="expand")
     rows = [("R1", "safety = low", "unacc"),
@@ -139,7 +132,7 @@ def fig_cascade(test):
     f.savefig("f2.png", dpi=300, bbox_inches="tight")
 
 def fig_confusion_and_f1(y, p1, p2):
-    """Figure 3: confusion matrices (a, b) and F1 by class (c)."""
+    "Figure 3: confusion matrices (a, b) and F1 by class (c)."
     f, ax = plt.subplots(2, 2, figsize=(7, 6))
     for x, p, colour, title in [(ax[0, 0], p1, ORANGE, "(a) Algorithm 1 confusion matrix"),
                                 (ax[0, 1], p2, TEAL, "(b) Algorithm 2 confusion matrix")]:
@@ -172,7 +165,7 @@ def fig_confusion_and_f1(y, p1, p2):
 
 
 def fig_importance(test, y, predictors):
-    """Figure 4: permutation importance (fall in accuracy when one attribute is shuffled)."""
+    "Figure 4: permutation importance (fall in accuracy when one attribute is shuffled)."
     rng = np.random.default_rng(42)
     attributes = COLS[:-1]
     results = []
@@ -208,7 +201,7 @@ def fig_importance(test, y, predictors):
 
 
 def make_figures(test):
-    """Draw the three report figures from the test set."""
+    "Draw the three report figures from the test set."
     y = test["class"]
     predictors = [lambda d: d.apply(lambda r: first_match(r)[0], axis=1),
                   lambda d: d.apply(weighted_score, axis=1)]
